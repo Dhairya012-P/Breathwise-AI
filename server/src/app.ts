@@ -1,0 +1,38 @@
+import cors from "cors";
+import express from "express";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import { env } from "./config/env.js";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { healthRouter } from "./routes/healthRoutes.js";
+
+/**
+ * Creates and configures the Express application without binding a network port.
+ */
+export function createApp() {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CLIENT_ORIGIN,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    })
+  );
+  app.use(
+    rateLimit({
+      windowMs: 60 * 1000,
+      max: 120,
+      standardHeaders: true,
+      legacyHeaders: false,
+    })
+  );
+  app.use(express.json({ limit: "1mb" }));
+
+  app.use("/api/health", healthRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
