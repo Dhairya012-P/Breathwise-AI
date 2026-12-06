@@ -1,4 +1,5 @@
 import type { ApiErrorBody, HealthResponse } from "../types/api";
+import type { PersonaPreset, UserProfileDraft } from "../types/domain";
 import type { EnvironmentalReport, LocationSearchResult } from "../types/environment";
 
 export class ApiClientError extends Error {
@@ -11,6 +12,11 @@ export class ApiClientError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+export interface PersistedProfile extends UserProfileDraft {
+  clientId: string;
+  updatedAt?: string;
 }
 
 /**
@@ -83,4 +89,52 @@ export function fetchCurrentEnvironment(params: {
   if (params.name) search.set("name", params.name);
   if (params.country) search.set("country", params.country);
   return apiFetch<EnvironmentalReport>(`/api/environment/current?${search.toString()}`);
+}
+
+/**
+ * Loads stored user profile from MongoDB by anonymous clientId. Returns null if 404.
+ */
+export async function fetchProfile(clientId: string): Promise<PersistedProfile | null> {
+  const data = await apiFetch<{ profile: PersistedProfile | null }>(
+    `/api/profiles/${encodeURIComponent(clientId)}`
+  );
+  return data.profile;
+}
+
+export async function saveProfileApi(
+  clientId: string,
+  profile: UserProfileDraft
+): Promise<PersistedProfile> {
+  const data = await apiFetch<{ profile: PersistedProfile }>(
+    `/api/profiles/${encodeURIComponent(clientId)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(profile),
+    }
+  );
+  return data.profile;
+}
+
+export async function applyProfilePresetApi(
+  clientId: string,
+  preset: Exclude<PersonaPreset, "custom">
+): Promise<PersistedProfile> {
+  const data = await apiFetch<{ profile: PersistedProfile }>(
+    `/api/profiles/${encodeURIComponent(clientId)}/preset`,
+    {
+      method: "POST",
+      body: JSON.stringify({ preset }),
+    }
+  );
+  return data.profile;
+}
+
+export async function exportProfileApi(clientId: string): Promise<unknown> {
+  return apiFetch<unknown>(`/api/profiles/${encodeURIComponent(clientId)}/export`);
+}
+
+export async function deleteProfileApi(clientId: string): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(`/api/profiles/${encodeURIComponent(clientId)}`, {
+    method: "DELETE",
+  });
 }

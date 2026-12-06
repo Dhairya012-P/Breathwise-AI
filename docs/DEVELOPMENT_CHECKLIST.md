@@ -29,7 +29,7 @@
 
 ## Phase 4 — User Profiles and Personalization
 - [x] **Chunk 4.1:** Backend `UserProfile` CRUD endpoints + validation + data export/deletion + demo persona presets
-- [ ] **Chunk 4.2:** Frontend Onboarding & Settings profile persistence, persona switcher, and privacy controls
+- [x] **Chunk 4.2:** Frontend Onboarding & Settings profile persistence, persona switcher, and privacy controls
 
 ## Phase 5 — GenAI Intelligence Engine
 - [ ] **Chunk 5.1:** Server-side Gemini integration (`@google/genai`) with context builder, Zod `responseSchema` validation, uncertainty handling & evidence references

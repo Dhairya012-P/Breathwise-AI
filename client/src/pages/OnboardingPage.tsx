@@ -25,12 +25,13 @@ const CONSTRAINT_OPTIONS = [
 ];
 
 export default function OnboardingPage() {
-  const { profile, saveProfile, applyPreset } = useAppDraft();
+  const { profile, profileSyncStatus, saveProfile, applyPreset } = useAppDraft();
   const [draft, setDraft] = useState<UserProfileDraft>(profile);
   const [step, setStep] = useState(0);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [cityMatches, setCityMatches] = useState<LocationSearchResult[]>([]);
   const [citySearching, setCitySearching] = useState(false);
+  const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
 
   const handleCityLookup = async () => {
@@ -54,8 +55,8 @@ export default function OnboardingPage() {
     }
   };
 
-  const handleApplyPreset = (key: keyof typeof PERSONA_PRESETS) => {
-    applyPreset(key);
+  const handleApplyPreset = async (key: keyof typeof PERSONA_PRESETS) => {
+    await applyPreset(key);
     setDraft(PERSONA_PRESETS[key]);
     setValidationError(null);
   };
@@ -69,13 +70,15 @@ export default function OnboardingPage() {
     setStep((prev) => Math.min(prev + 1, STEPS.length - 1));
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (draft.location.name.trim().length < 2) {
       setStep(0);
       setValidationError("Location name is required before saving your profile.");
       return;
     }
-    saveProfile({ ...draft, onboardingCompleted: true });
+    setSaving(true);
+    await saveProfile({ ...draft, onboardingCompleted: true });
+    setSaving(false);
     navigate("/dashboard");
   };
 
@@ -94,7 +97,18 @@ export default function OnboardingPage() {
         eyebrow="Personalization Setup"
         title="Tailor BreatheWise to Your Household"
         description="Your answers ensure recommendations adapt to your commute, family members, and indoor equipment. We collect only minimal lifestyle context—no exact street addresses."
-        actions={<StatusBadge label="Local Draft (DB Sync in Phase 4)" tone="neutral" />}
+        actions={
+          <StatusBadge
+            label={
+              profileSyncStatus === "synced"
+                ? "Synced to MongoDB"
+                : profileSyncStatus === "syncing"
+                  ? "Saving..."
+                  : "Local Draft"
+            }
+            tone={profileSyncStatus === "synced" ? "good" : "neutral"}
+          />
+        }
       />
 
       {/* Quick Presets */}
@@ -567,8 +581,13 @@ export default function OnboardingPage() {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" onClick={handleFinish} className="btn-3d-primary">
-              Save Draft & Open Dashboard
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleFinish()}
+              className="btn-3d-primary"
+            >
+              {saving ? "Saving to MongoDB..." : "Save Profile & Open Dashboard"}
               <Check className="h-4 w-4" aria-hidden="true" />
             </button>
           )}

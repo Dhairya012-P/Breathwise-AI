@@ -35,6 +35,11 @@ function sanitizeProfile(doc: UserProfileDoc) {
   };
 }
 
+export async function findOptionalProfileByClientId(clientId: string) {
+  const doc = await UserProfileModel.findOne({ clientId }).lean();
+  return doc ? sanitizeProfile(doc) : null;
+}
+
 export async function getProfileByClientId(clientId: string) {
   const doc = await UserProfileModel.findOne({ clientId }).lean();
   if (!doc) {

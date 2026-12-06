@@ -8,7 +8,7 @@ import {
   applyPersonaPreset,
   deleteProfileData,
   exportProfileData,
-  getProfileByClientId,
+  findOptionalProfileByClientId,
   upsertProfileByClientId,
 } from "../services/profileService.js";
 
@@ -17,7 +17,7 @@ export const profileRouter = Router();
 profileRouter.get("/:clientId", async (req, res, next) => {
   try {
     const { clientId } = clientIdParamSchema.parse(req.params);
-    const profile = await getProfileByClientId(clientId);
+    const profile = await findOptionalProfileByClientId(clientId);
     res.json({ profile });
   } catch (err) {
     next(err);

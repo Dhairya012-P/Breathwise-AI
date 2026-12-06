@@ -25,6 +25,7 @@ import { SEVERITY_META, STAGNATION_TONE } from "../utils/aqiMeta";
 export default function DashboardPage() {
   const {
     profile,
+    profileSyncStatus,
     applyPreset,
     health,
     envReport,
@@ -233,8 +234,14 @@ export default function DashboardPage() {
                 Active Personalization Context
               </h2>
               <StatusBadge
-                label={profile.onboardingCompleted ? "Configured" : "Default Draft"}
-                tone={profile.onboardingCompleted ? "good" : "neutral"}
+                label={
+                  profileSyncStatus === "synced"
+                    ? "Synced to DB"
+                    : profileSyncStatus === "syncing"
+                      ? "Syncing..."
+                      : "Local Draft"
+                }
+                tone={profileSyncStatus === "synced" ? "good" : "neutral"}
               />
             </div>
 
