@@ -14,7 +14,9 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "../components/ui/Card";
+import { ScrollReveal } from "../components/ui/ScrollReveal";
 import { StatusBadge } from "../components/ui/StatusBadge";
+import { useScrollProgress } from "../hooks/useScrollTide";
 
 const MODULES = [
   {
@@ -63,17 +65,34 @@ const MODULES = [
 
 export default function LandingPage() {
   const [selectedPersona, setSelectedPersona] = useState<"student" | "senior">("student");
+  const { progress, scrollY } = useScrollProgress();
+
+  const orbShiftY = Math.min(scrollY * 0.14, 90);
+  const waveShiftX = Math.min(scrollY * 0.18, 120);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden text-ink">
-      {/* Subtle 3D Atmospheric Orbs */}
+      {/* Scrolltide Top Progress Ribbon */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl animate-pulse-glow"
+        className="fixed left-0 top-0 z-50 h-1 w-full bg-slate-200/40"
+      >
+        <div
+          className="h-full bg-gradient-to-r from-brand-500 via-cyan-400 to-emeraldAir-500 transition-[width] duration-75 ease-out"
+          style={{ width: `${Math.round(progress * 100)}%` }}
+        />
+      </div>
+
+      {/* Scroll-Driven 3D Atmospheric Orbs */}
+      <div
+        aria-hidden="true"
+        style={{ transform: `translate3d(0, ${orbShiftY}px, 0)` }}
+        className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl transition-transform duration-150 ease-out"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 top-36 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl animate-float-slow"
+        style={{ transform: `translate3d(0, -${orbShiftY * 0.7}px, 0)` }}
+        className="pointer-events-none absolute -right-20 top-36 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl transition-transform duration-150 ease-out"
       />
 
       {/* Frosted Glass Header */}
@@ -104,9 +123,9 @@ export default function LandingPage() {
 
       <main className="relative z-10">
         {/* Hero Section */}
-        <section className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-16">
+        <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pt-16">
           <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="animate-fade-up lg:col-span-7">
+            <ScrollReveal direction="up" className="lg:col-span-7">
               <StatusBadge label="Severe Winter Smog & Urban Air Support" tone="good" />
               <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-5xl sm:leading-[1.12]">
                 Understand Your Air.{" "}
@@ -131,10 +150,10 @@ export default function LandingPage() {
                   Explore Workspace
                 </Link>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* 3D Perspective Persona Contrast Card */}
-            <div className="perspective-showcase animate-fade-up lg:col-span-5">
+            <ScrollReveal direction="scale" delayMs={120} className="perspective-showcase lg:col-span-5">
               <Card
                 className="tilt-card-3d border-brand-200/80 bg-white/95 shadow-3d-hover"
                 padding="md"
@@ -227,33 +246,50 @@ export default function LandingPage() {
                   )}
                 </div>
               </Card>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
-        {/* 7 Modules 3D Cards Grid */}
-        <section className="border-t border-white/80 bg-white/55 py-14 backdrop-blur-md">
+        {/* Scrolltide Atmospheric Wave Divider */}
+        <div aria-hidden="true" className="relative h-14 w-full overflow-hidden">
+          <svg
+            viewBox="0 0 1440 80"
+            preserveAspectRatio="none"
+            style={{ transform: `translate3d(-${waveShiftX}px, 0, 0)` }}
+            className="h-full w-[115%] text-white/60 transition-transform duration-150 ease-out"
+          >
+            <path
+              fill="currentColor"
+              d="M0,36 C240,78 480,2 720,38 C960,74 1200,10 1440,36 L1440,80 L0,80 Z"
+            />
+          </svg>
+        </div>
+
+        {/* 7 Modules Scroll-Cascade Grid */}
+        <section className="bg-white/60 py-14 backdrop-blur-md">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-2xl">
+            <ScrollReveal direction="up" className="max-w-2xl">
               <p className="bg-gradient-to-r from-brand-700 to-emeraldAir-600 bg-clip-text text-xs font-extrabold uppercase tracking-wider text-transparent">
                 Platform Architecture
               </p>
               <h2 className="mt-1 font-display text-2xl font-extrabold text-ink sm:text-3xl">
                 Seven connected modules—built for real decisions
               </h2>
-            </div>
+            </ScrollReveal>
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {MODULES.map(({ icon: Icon, gradient, title, desc }) => (
-                <Card key={title} interactive padding="md">
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} text-white shadow-md`}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 font-display text-base font-bold text-ink">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{desc}</p>
-                </Card>
+              {MODULES.map(({ icon: Icon, gradient, title, desc }, idx) => (
+                <ScrollReveal key={title} delayMs={idx * 75} direction="up">
+                  <Card interactive padding="md" className="h-full">
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} text-white shadow-md`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-4 font-display text-base font-bold text-ink">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{desc}</p>
+                  </Card>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -261,29 +297,31 @@ export default function LandingPage() {
 
         {/* Scientific Integrity Strip */}
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <Card
-            interactive
-            className="flex flex-col justify-between gap-4 border-brand-200/80 bg-gradient-to-r from-brand-50/90 via-white/95 to-emeraldAir-50/80 sm:flex-row sm:items-center"
-          >
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-emeraldAir-600 text-white shadow-md">
-                <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+          <ScrollReveal direction="up" delayMs={80}>
+            <Card
+              interactive
+              className="flex flex-col justify-between gap-4 border-brand-200/80 bg-gradient-to-r from-brand-50/90 via-white/95 to-emeraldAir-50/80 sm:flex-row sm:items-center"
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-emeraldAir-600 text-white shadow-md">
+                  <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-display text-base font-bold text-ink">
+                    Built on Scientific Honesty & Privacy
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Zero synthetic AQI readings, explicit separation of emissions vs. personal
+                    exposure, and full control to export or delete your profile.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-display text-base font-bold text-ink">
-                  Built on Scientific Honesty & Privacy
-                </h2>
-                <p className="mt-1 text-sm text-ink-muted">
-                  Zero synthetic AQI readings, explicit separation of emissions vs. personal
-                  exposure, and full control to export or delete your profile.
-                </p>
-              </div>
-            </div>
-            <Link to="/onboarding" className="btn-3d-primary shrink-0">
-              Start Setup
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </Card>
+              <Link to="/onboarding" className="btn-3d-primary shrink-0">
+                Start Setup
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Card>
+          </ScrollReveal>
         </section>
       </main>
     </div>

@@ -18,6 +18,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAppDraft } from "../../context/AppDraftContext";
+import { useScrollProgress } from "../../hooks/useScrollTide";
 import { StatusBadge } from "../ui/StatusBadge";
 
 const NAV_ITEMS = [
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
 export function AppLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { profile, health, healthLoading } = useAppDraft();
+  const { progress } = useScrollProgress();
   const location = useLocation();
 
   useEffect(() => {
@@ -111,6 +113,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen text-ink lg:flex">
+      {/* Scrolltide Top Progress Ribbon */}
+      <div aria-hidden="true" className="fixed left-0 top-0 z-50 h-0.5 w-full bg-transparent">
+        <div
+          className="h-full bg-gradient-to-r from-brand-500 via-cyan-400 to-emeraldAir-500 transition-[width] duration-75 ease-out"
+          style={{ width: `${Math.round(progress * 100)}%` }}
+        />
+      </div>
       {/* Desktop Sidebar */}
       <aside className="hidden border-r border-white/80 bg-white/80 shadow-sm backdrop-blur-xl lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0">
         {navContent}
