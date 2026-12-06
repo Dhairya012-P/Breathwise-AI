@@ -36,8 +36,8 @@
 - [x] **Chunk 5.2:** Frontend AI Advisor UI (structured recommendation cards, follow-up Q&A chat, persona differentiation verification)
 
 ## Phase 6 — Daily Routines and Indoor Protection
-- [ ] **Chunk 6.1:** Dynamic Smart Daily Routine Planner backend + UI (adapts to hourly PM2.5 windows, commute, children/elderly)
-- [ ] **Chunk 6.2:** Equipment-aware Indoor Air Quality Assistant (Strong/Conditional/Limited evidence badges, plant-myth rebuttal, source citations)
+- [x] **Chunk 6.1:** Dynamic Smart Daily Routine Planner backend + UI (adapts to hourly PM2.5 windows, commute, children/elderly)
+- [x] **Chunk 6.2:** Equipment-aware Indoor Air Quality Assistant (Strong/Conditional/Limited evidence badges, plant-myth rebuttal, source citations)
 
 ## Phase 7 — Sustainability and Impact Calculator
 - [ ] **Chunk 7.1:** Deterministic Impact Calculator engine + `ActionLog` persistence + documented emission/exposure factors

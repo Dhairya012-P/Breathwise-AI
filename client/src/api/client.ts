@@ -5,6 +5,10 @@ import type {
 import type { ApiErrorBody, HealthResponse } from "../types/api";
 import type { PersonaPreset, UserProfileDraft } from "../types/domain";
 import type { EnvironmentalReport, LocationSearchResult } from "../types/environment";
+import type {
+  DynamicRoutineResponse,
+  IndoorGuidanceResponse,
+} from "../types/protection";
 
 export class ApiClientError extends Error {
   public readonly status: number;
@@ -176,4 +180,34 @@ export function clearAdvisorSessionsApi(
     `/api/advisor/sessions/${encodeURIComponent(clientId)}`,
     { method: "DELETE" }
   );
+}
+
+export function fetchDynamicRoutine(payload: {
+  clientId: string;
+  locationOverride?: {
+    name: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  };
+}): Promise<DynamicRoutineResponse> {
+  return apiFetch<DynamicRoutineResponse>("/api/routine/generate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchIndoorGuidance(payload: {
+  clientId: string;
+  locationOverride?: {
+    name: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  };
+}): Promise<IndoorGuidanceResponse> {
+  return apiFetch<IndoorGuidanceResponse>("/api/indoor/guidance", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
