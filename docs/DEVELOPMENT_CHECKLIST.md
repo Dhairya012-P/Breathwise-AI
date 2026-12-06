@@ -32,7 +32,7 @@
 - [x] **Chunk 4.2:** Frontend Onboarding & Settings profile persistence, persona switcher, and privacy controls
 
 ## Phase 5 — GenAI Intelligence Engine
-- [ ] **Chunk 5.1:** Server-side Gemini integration (`@google/genai`) with context builder, Zod `responseSchema` validation, uncertainty handling & evidence references
+- [x] **Chunk 5.1:** Server-side Gemini integration (`@google/genai`) with context builder, Zod `responseSchema` validation, uncertainty handling & evidence references
 - [ ] **Chunk 5.2:** Frontend AI Advisor UI (structured recommendation cards, follow-up Q&A chat, persona differentiation verification)
 
 ## Phase 6 — Daily Routines and Indoor Protection

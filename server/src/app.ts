@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { advisorRouter } from "./routes/advisorRoutes.js";
 import { environmentRouter } from "./routes/environmentRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
 import { profileRouter } from "./routes/profileRoutes.js";
@@ -34,6 +35,7 @@ export function createApp() {
   app.use("/api/health", healthRouter);
   app.use("/api/environment", environmentRouter);
   app.use("/api/profiles", profileRouter);
+  app.use("/api/advisor", advisorRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
