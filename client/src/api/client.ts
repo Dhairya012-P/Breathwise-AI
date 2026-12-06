@@ -6,6 +6,13 @@ import type { ApiErrorBody, HealthResponse } from "../types/api";
 import type { PersonaPreset, UserProfileDraft } from "../types/domain";
 import type { EnvironmentalReport, LocationSearchResult } from "../types/environment";
 import type {
+  ActionLogRecord,
+  ActionType,
+  EmissionFactorRow,
+  ImpactSummaryResponse,
+  SustainabilityAlternativesResponse,
+} from "../types/impact";
+import type {
   DynamicRoutineResponse,
   IndoorGuidanceResponse,
 } from "../types/protection";
@@ -210,4 +217,56 @@ export function fetchIndoorGuidance(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function fetchSustainabilityAlternatives(payload: {
+  clientId: string;
+  locationOverride?: {
+    name: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  };
+}): Promise<SustainabilityAlternativesResponse> {
+  return apiFetch<SustainabilityAlternativesResponse>("/api/sustainability/alternatives", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchEmissionFactors(): Promise<EmissionFactorRow[]> {
+  const data = await apiFetch<{ factors: EmissionFactorRow[] }>("/api/impact/factors");
+  return data.factors;
+}
+
+export function fetchImpactSummary(clientId: string): Promise<ImpactSummaryResponse> {
+  return apiFetch<ImpactSummaryResponse>(
+    `/api/impact/summary/${encodeURIComponent(clientId)}`
+  );
+}
+
+export async function createActionLog(payload: {
+  clientId: string;
+  actionType: ActionType;
+  quantity: number;
+  outdoorPm25UgM3?: number;
+  measuredIndoorPmBefore?: number;
+  measuredIndoorPmAfter?: number;
+  notes?: string;
+}): Promise<ActionLogRecord> {
+  const data = await apiFetch<{ log: ActionLogRecord }>("/api/impact/logs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return data.log;
+}
+
+export function deleteActionLogApi(
+  clientId: string,
+  logId: string
+): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(
+    `/api/impact/logs/${encodeURIComponent(clientId)}/${encodeURIComponent(logId)}`,
+    { method: "DELETE" }
+  );
 }

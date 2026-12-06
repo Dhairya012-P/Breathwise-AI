@@ -41,7 +41,7 @@
 
 ## Phase 7 — Sustainability and Impact Calculator
 - [x] **Chunk 7.1:** Deterministic Impact Calculator engine + `ActionLog` persistence + documented emission/exposure factors
-- [ ] **Chunk 7.2:** Sustainability alternatives UI + Action Logger + 3-way Impact Dashboard (emissions vs. indoor AQ vs. personal exposure) + formula drawer
+- [x] **Chunk 7.2:** Sustainability alternatives UI + Action Logger + 3-way Impact Dashboard (emissions vs. indoor AQ vs. personal exposure) + formula drawer
 
 ## Phase 8 — Community Features
 - [ ] **Chunk 8.1:** Community Challenges & Educational Hub backend + privacy-safe MongoDB aggregate metrics
