@@ -16,7 +16,7 @@
 ## Phase 1 — Project Foundation
 - [x] **Chunk 1.1:** Initialize Git, `.gitignore`, `.env.example`, root `package.json` scripts, and workspace structure (`client/` + `server/`)
 - [x] **Chunk 1.2:** Backend foundation (Express + TypeScript + Zod env config + Mongoose DB connection + `/api/health` + centralized error middleware)
-- [ ] **Chunk 1.3:** Frontend foundation (Vite + React + TypeScript + Tailwind CSS + router + shared UI primitives + verified API client calling `/api/health`)
+- [x] **Chunk 1.3:** Frontend foundation (Vite + React + TypeScript + Tailwind CSS + router + shared UI primitives + verified API client calling `/api/health`)
 
 ## Phase 2 — UI/UX and Core Dashboard
 - [ ] **Chunk 2.1:** Design system, responsive shell (mobile drawer + desktop sidebar/top bar), Landing page, and Onboarding flow
