@@ -44,8 +44,8 @@
 - [x] **Chunk 7.2:** Sustainability alternatives UI + Action Logger + 3-way Impact Dashboard (emissions vs. indoor AQ vs. personal exposure) + formula drawer
 
 ## Phase 8 — Community Features
-- [ ] **Chunk 8.1:** Community Challenges & Educational Hub backend + privacy-safe MongoDB aggregate metrics
-- [ ] **Chunk 8.2:** Frontend Community initiatives, challenge join/progress UI, and winter-smog education cards
+- [x] **Chunk 8.1:** Community Challenges & Educational Hub backend + privacy-safe MongoDB aggregate metrics
+- [x] **Chunk 8.2:** Frontend Community initiatives, challenge join/progress UI, and winter-smog education cards
 
 ## Phase 9 — Testing, Security and Optimization
 - [ ] **Chunk 9.1:** Automated backend unit & integration suite (`mongodb-memory-server`, Zod schema tests, mocked AI/API failure tests, persona differentiation tests)

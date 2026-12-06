@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { advisorRouter } from "./routes/advisorRoutes.js";
+import { communityRouter } from "./routes/communityRoutes.js";
 import { environmentRouter } from "./routes/environmentRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
 import { impactRouter } from "./routes/impactRoutes.js";
@@ -44,6 +45,7 @@ export function createApp() {
   app.use("/api/indoor", indoorRouter);
   app.use("/api/impact", impactRouter);
   app.use("/api/sustainability", sustainabilityRouter);
+  app.use("/api/community", communityRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

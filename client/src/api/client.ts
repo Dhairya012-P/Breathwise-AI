@@ -5,6 +5,7 @@ import type {
 import type { ApiErrorBody, HealthResponse } from "../types/api";
 import type { PersonaPreset, UserProfileDraft } from "../types/domain";
 import type { EnvironmentalReport, LocationSearchResult } from "../types/environment";
+import type { CommunityOverviewResponse } from "../types/community";
 import type {
   ActionLogRecord,
   ActionType,
@@ -268,5 +269,39 @@ export function deleteActionLogApi(
   return apiFetch<{ deleted: boolean }>(
     `/api/impact/logs/${encodeURIComponent(clientId)}/${encodeURIComponent(logId)}`,
     { method: "DELETE" }
+  );
+}
+
+export function fetchCommunityOverview(
+  clientId: string
+): Promise<CommunityOverviewResponse> {
+  const params = new URLSearchParams({ clientId });
+  return apiFetch<CommunityOverviewResponse>(`/api/community/overview?${params.toString()}`);
+}
+
+export function toggleCommunityChallenge(
+  slug: string,
+  clientId: string
+): Promise<{ joined: boolean; slug: string }> {
+  return apiFetch<{ joined: boolean; slug: string }>(
+    `/api/community/challenges/${encodeURIComponent(slug)}/toggle`,
+    {
+      method: "POST",
+      body: JSON.stringify({ clientId }),
+    }
+  );
+}
+
+export function contributeCommunityChallenge(
+  slug: string,
+  clientId: string,
+  units = 1
+): Promise<{ slug: string; myContributedUnits: number }> {
+  return apiFetch<{ slug: string; myContributedUnits: number }>(
+    `/api/community/challenges/${encodeURIComponent(slug)}/contribute`,
+    {
+      method: "POST",
+      body: JSON.stringify({ clientId, units }),
+    }
   );
 }
