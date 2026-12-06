@@ -1,3 +1,7 @@
+import type {
+  AdvisorRecommendResult,
+  AdvisorSessionRecord,
+} from "../types/advisor";
 import type { ApiErrorBody, HealthResponse } from "../types/api";
 import type { PersonaPreset, UserProfileDraft } from "../types/domain";
 import type { EnvironmentalReport, LocationSearchResult } from "../types/environment";
@@ -137,4 +141,39 @@ export async function deleteProfileApi(clientId: string): Promise<{ deleted: boo
   return apiFetch<{ deleted: boolean }>(`/api/profiles/${encodeURIComponent(clientId)}`, {
     method: "DELETE",
   });
+}
+
+export function requestAdvisorRecommendation(payload: {
+  clientId: string;
+  question?: string;
+  sessionId?: string;
+  locationOverride?: {
+    name: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  };
+}): Promise<AdvisorRecommendResult> {
+  return apiFetch<AdvisorRecommendResult>("/api/advisor/recommend", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAdvisorSessions(
+  clientId: string
+): Promise<AdvisorSessionRecord[]> {
+  const data = await apiFetch<{ sessions: AdvisorSessionRecord[] }>(
+    `/api/advisor/sessions/${encodeURIComponent(clientId)}`
+  );
+  return data.sessions;
+}
+
+export function clearAdvisorSessionsApi(
+  clientId: string
+): Promise<{ deletedCount: number }> {
+  return apiFetch<{ deletedCount: number }>(
+    `/api/advisor/sessions/${encodeURIComponent(clientId)}`,
+    { method: "DELETE" }
+  );
 }

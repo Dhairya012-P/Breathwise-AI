@@ -33,7 +33,7 @@
 
 ## Phase 5 — GenAI Intelligence Engine
 - [x] **Chunk 5.1:** Server-side Gemini integration (`@google/genai`) with context builder, Zod `responseSchema` validation, uncertainty handling & evidence references
-- [ ] **Chunk 5.2:** Frontend AI Advisor UI (structured recommendation cards, follow-up Q&A chat, persona differentiation verification)
+- [x] **Chunk 5.2:** Frontend AI Advisor UI (structured recommendation cards, follow-up Q&A chat, persona differentiation verification)
 
 ## Phase 6 — Daily Routines and Indoor Protection
 - [ ] **Chunk 6.1:** Dynamic Smart Daily Routine Planner backend + UI (adapts to hourly PM2.5 windows, commute, children/elderly)
