@@ -40,7 +40,7 @@
 - [x] **Chunk 6.2:** Equipment-aware Indoor Air Quality Assistant (Strong/Conditional/Limited evidence badges, plant-myth rebuttal, source citations)
 
 ## Phase 7 — Sustainability and Impact Calculator
-- [ ] **Chunk 7.1:** Deterministic Impact Calculator engine + `ActionLog` persistence + documented emission/exposure factors
+- [x] **Chunk 7.1:** Deterministic Impact Calculator engine + `ActionLog` persistence + documented emission/exposure factors
 - [ ] **Chunk 7.2:** Sustainability alternatives UI + Action Logger + 3-way Impact Dashboard (emissions vs. indoor AQ vs. personal exposure) + formula drawer
 
 ## Phase 8 — Community Features

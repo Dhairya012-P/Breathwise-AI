@@ -1,4 +1,5 @@
 import { AppError } from "../middleware/errorHandler.js";
+import { ActionLogModel } from "../models/ActionLog.js";
 import { AdvisorSessionModel } from "../models/AdvisorSession.js";
 import { UserProfileModel, type UserProfileDoc } from "../models/UserProfile.js";
 import {
@@ -86,6 +87,7 @@ export async function exportProfileData(clientId: string) {
 export async function deleteProfileData(clientId: string) {
   const deleted = await UserProfileModel.findOneAndDelete({ clientId }).lean();
   await AdvisorSessionModel.deleteMany({ clientId });
+  await ActionLogModel.deleteMany({ clientId });
   if (!deleted) {
     throw new AppError("User profile not found.", 404, "PROFILE_NOT_FOUND");
   }

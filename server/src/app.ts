@@ -7,9 +7,11 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { advisorRouter } from "./routes/advisorRoutes.js";
 import { environmentRouter } from "./routes/environmentRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
+import { impactRouter } from "./routes/impactRoutes.js";
 import { indoorRouter } from "./routes/indoorRoutes.js";
 import { profileRouter } from "./routes/profileRoutes.js";
 import { routineRouter } from "./routes/routineRoutes.js";
+import { sustainabilityRouter } from "./routes/sustainabilityRoutes.js";
 
 /**
  * Creates and configures the Express application without binding a network port.
@@ -40,6 +42,8 @@ export function createApp() {
   app.use("/api/advisor", advisorRouter);
   app.use("/api/routine", routineRouter);
   app.use("/api/indoor", indoorRouter);
+  app.use("/api/impact", impactRouter);
+  app.use("/api/sustainability", sustainabilityRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
