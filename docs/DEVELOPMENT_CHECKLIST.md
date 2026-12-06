@@ -28,7 +28,7 @@
 - [x] **Chunk 3.2:** Frontend location search, geolocation with permission-denial fallback, live AQI/PM2.5/PM10/weather cards, Recharts hourly trend, freshness & error states
 
 ## Phase 4 — User Profiles and Personalization
-- [ ] **Chunk 4.1:** Backend `UserProfile` CRUD endpoints + validation + data export/deletion + demo persona presets
+- [x] **Chunk 4.1:** Backend `UserProfile` CRUD endpoints + validation + data export/deletion + demo persona presets
 - [ ] **Chunk 4.2:** Frontend Onboarding & Settings profile persistence, persona switcher, and privacy controls
 
 ## Phase 5 — GenAI Intelligence Engine

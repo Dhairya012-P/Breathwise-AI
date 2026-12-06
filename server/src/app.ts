@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { environmentRouter } from "./routes/environmentRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
+import { profileRouter } from "./routes/profileRoutes.js";
 
 /**
  * Creates and configures the Express application without binding a network port.
@@ -32,6 +33,7 @@ export function createApp() {
 
   app.use("/api/health", healthRouter);
   app.use("/api/environment", environmentRouter);
+  app.use("/api/profiles", profileRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
