@@ -73,31 +73,34 @@ export default function OnboardingPage() {
       />
 
       {/* Quick Presets */}
-      <Card padding="sm" className="bg-brand-50/40">
+      <Card
+        padding="sm"
+        className="border-brand-200/80 bg-gradient-to-r from-brand-50/90 via-white to-emeraldAir-50/70"
+      >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-xs font-medium text-brand-900">
-            <Sparkles className="h-4 w-4 text-brand-700" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-brand-900">
+            <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" />
             <span>Quick-fill contrasting demo personas to test personalization:</span>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => handleApplyPreset("student")}
-              className="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50"
+              className="rounded-xl border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-brand-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 hover:shadow-md"
             >
               Aarav (Student)
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset("senior")}
-              className="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50"
+              className="rounded-xl border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-brand-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 hover:shadow-md"
             >
               Mrs. Verma (Senior)
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset("family")}
-              className="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50"
+              className="rounded-xl border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-bold text-brand-800 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-50 hover:shadow-md"
             >
               Sharma Family
             </button>
@@ -106,7 +109,7 @@ export default function OnboardingPage() {
       </Card>
 
       {/* Step Progress */}
-      <nav aria-label="Onboarding steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav aria-label="Onboarding steps" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {STEPS.map((label, idx) => {
           const active = idx === step;
           const done = idx < step;
@@ -115,12 +118,12 @@ export default function OnboardingPage() {
               key={label}
               type="button"
               onClick={() => setStep(idx)}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
+              className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-xs font-bold transition-all duration-200 ${
                 active
-                  ? "border-brand-700 bg-brand-700 text-white"
+                  ? "border-transparent bg-gradient-to-r from-brand-600 to-emeraldAir-600 text-white shadow-btn-3d -translate-y-0.5"
                   : done
-                    ? "border-brand-200 bg-brand-50 text-brand-800"
-                    : "border-slate-200 bg-white text-ink-muted hover:bg-slate-50"
+                    ? "border-emerald-200 bg-emerald-50/90 text-emerald-900 shadow-xs hover:-translate-y-0.5"
+                    : "border-white/80 bg-white/90 text-ink-muted shadow-xs hover:-translate-y-0.5 hover:border-brand-200"
               }`}
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px]">
@@ -133,11 +136,11 @@ export default function OnboardingPage() {
       </nav>
 
       {/* Active Step Form */}
-      <Card>
+      <Card key={step} className="animate-fade-up">
         {validationError && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
           >
             {validationError}
           </div>
@@ -145,23 +148,25 @@ export default function OnboardingPage() {
 
         {step === 0 && (
           <div className="space-y-4">
-            <h2 className="font-display text-lg font-bold text-ink">Step 1: Location & Profile Name</h2>
+            <h2 className="font-display text-lg font-bold text-ink">
+              Step 1: Location & Profile Name
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-ink">Profile Nickname (optional)</span>
+                <span className="font-semibold text-ink">Profile Nickname (optional)</span>
                 <input
                   type="text"
                   value={draft.displayName}
                   onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
                   placeholder="e.g., Home Household"
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">City or District *</span>
+                <span className="font-semibold text-ink">City or District *</span>
                 <div className="relative mt-1.5">
-                  <MapPin className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-subtle" />
+                  <MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-brand-600" />
                   <input
                     type="text"
                     value={draft.location.name}
@@ -172,13 +177,13 @@ export default function OnboardingPage() {
                       })
                     }
                     placeholder="e.g., New Delhi, Lahore, London"
-                    className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3.5 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                   />
                 </div>
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">Country (optional)</span>
+                <span className="font-semibold text-ink">Country (optional)</span>
                 <input
                   type="text"
                   value={draft.location.country}
@@ -189,12 +194,12 @@ export default function OnboardingPage() {
                     })
                   }
                   placeholder="e.g., India"
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">Location Input Preference</span>
+                <span className="font-semibold text-ink">Location Input Preference</span>
                 <select
                   value={draft.location.permissionPreference}
                   onChange={(e) =>
@@ -206,7 +211,7 @@ export default function OnboardingPage() {
                       },
                     })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                 >
                   <option value="manual">Manual city/area search (no GPS required)</option>
                   <option value="geolocation">Allow browser geolocation when available</option>
@@ -223,7 +228,7 @@ export default function OnboardingPage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-ink">Household Members</span>
+                <span className="font-semibold text-ink">Household Members</span>
                 <input
                   type="number"
                   min={1}
@@ -238,12 +243,12 @@ export default function OnboardingPage() {
                       },
                     })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">Primary Cooking Fuel</span>
+                <span className="font-semibold text-ink">Primary Cooking Fuel</span>
                 <select
                   value={draft.lifestyle.cookingFuel}
                   onChange={(e) =>
@@ -255,7 +260,7 @@ export default function OnboardingPage() {
                       },
                     })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
                 >
                   <option value="lpg_gas">LPG Cylinder Gas</option>
                   <option value="piped_gas">Piped Natural Gas</option>
@@ -279,8 +284,10 @@ export default function OnboardingPage() {
                 return (
                   <label
                     key={item.key}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 text-sm ${
-                      checked ? "border-brand-600 bg-brand-50/50" : "border-slate-200"
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3.5 text-sm font-medium transition-all duration-200 ${
+                      checked
+                        ? "border-brand-500 bg-brand-50/80 text-brand-900 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-brand-200"
                     }`}
                   >
                     <input
@@ -292,7 +299,7 @@ export default function OnboardingPage() {
                           household: { ...draft.household, [k]: e.target.checked },
                         })
                       }
-                      className="h-4 w-4 rounded text-brand-700"
+                      className="h-4 w-4 rounded text-brand-600"
                     />
                     <span>{item.label}</span>
                   </label>
@@ -309,13 +316,13 @@ export default function OnboardingPage() {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm">
-                <span className="font-medium text-ink">Occupation / Daily Role</span>
+                <span className="font-semibold text-ink">Occupation / Daily Role</span>
                 <select
                   value={draft.occupationType}
                   onChange={(e) =>
                     setDraft({ ...draft, occupationType: e.target.value as OccupationType })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
                 >
                   <option value="student">Student</option>
                   <option value="office_commuter">Office / Daily Commuter</option>
@@ -327,7 +334,7 @@ export default function OnboardingPage() {
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">Primary Commute Mode</span>
+                <span className="font-semibold text-ink">Primary Commute Mode</span>
                 <select
                   value={draft.commute.mode}
                   onChange={(e) =>
@@ -336,7 +343,7 @@ export default function OnboardingPage() {
                       commute: { ...draft.commute, mode: e.target.value as CommuteMode },
                     })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
                 >
                   <option value="car_petrol">Solo Petrol Car</option>
                   <option value="car_diesel">Solo Diesel Car</option>
@@ -350,7 +357,7 @@ export default function OnboardingPage() {
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">One-Way Commute Distance (km)</span>
+                <span className="font-semibold text-ink">One-Way Commute Distance (km)</span>
                 <input
                   type="number"
                   min={0}
@@ -365,12 +372,12 @@ export default function OnboardingPage() {
                       },
                     })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
                 />
               </label>
 
               <label className="block text-sm">
-                <span className="font-medium text-ink">Preferred Outdoor Activity Window</span>
+                <span className="font-semibold text-ink">Preferred Outdoor Activity Window</span>
                 <select
                   value={draft.lifestyle.preferredOutdoorTime}
                   onChange={(e) =>
@@ -385,7 +392,7 @@ export default function OnboardingPage() {
                       },
                     })
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-xs"
                 >
                   <option value="early_morning">Early Morning (5–8 AM)</option>
                   <option value="midday">Midday / Afternoon (12–4 PM)</option>
@@ -414,8 +421,10 @@ export default function OnboardingPage() {
                 return (
                   <label
                     key={item.key}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 text-sm ${
-                      checked ? "border-brand-600 bg-brand-50/50" : "border-slate-200"
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3.5 text-sm font-medium transition-all duration-200 ${
+                      checked
+                        ? "border-brand-500 bg-brand-50/80 text-brand-900 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-brand-200"
                     }`}
                   >
                     <input
@@ -428,12 +437,16 @@ export default function OnboardingPage() {
                             ...draft.equipment,
                             [k]: e.target.checked,
                             ...(k === "hasHepaPurifier"
-                              ? { purifierCount: e.target.checked ? Math.max(1, draft.equipment.purifierCount) : 0 }
+                              ? {
+                                  purifierCount: e.target.checked
+                                    ? Math.max(1, draft.equipment.purifierCount)
+                                    : 0,
+                                }
                               : {}),
                           },
                         })
                       }
-                      className="h-4 w-4 rounded text-brand-700"
+                      className="h-4 w-4 rounded text-brand-600"
                     />
                     <span>{item.label}</span>
                   </label>
@@ -442,8 +455,8 @@ export default function OnboardingPage() {
             </div>
 
             <div>
-              <p className="text-sm font-medium text-ink">Constraints & Practical Context</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <p className="text-sm font-semibold text-ink">Constraints & Practical Context</p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {CONSTRAINT_OPTIONS.map((c) => {
                   const active = draft.constraints.includes(c.id);
                   return (
@@ -451,10 +464,10 @@ export default function OnboardingPage() {
                       key={c.id}
                       type="button"
                       onClick={() => toggleConstraint(c.id)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
                         active
-                          ? "border-brand-700 bg-brand-700 text-white"
-                          : "border-slate-300 bg-white text-ink-muted hover:bg-slate-50"
+                          ? "border-transparent bg-gradient-to-r from-brand-600 to-emeraldAir-600 text-white shadow-sm"
+                          : "border-slate-200 bg-white text-ink-muted hover:-translate-y-0.5 hover:border-brand-300"
                       }`}
                     >
                       {c.label}
@@ -467,32 +480,24 @@ export default function OnboardingPage() {
         )}
 
         {/* Wizard Controls */}
-        <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-4">
+        <div className="mt-8 flex items-center justify-between border-t border-slate-200/80 pt-5">
           <button
             type="button"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
             disabled={step === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-slate-50 disabled:opacity-40"
+            className="btn-3d-secondary !px-4 !py-2 disabled:pointer-events-none disabled:opacity-40"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Previous
           </button>
 
           {step < STEPS.length - 1 ? (
-            <button
-              type="button"
-              onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800"
-            >
+            <button type="button" onClick={handleNext} className="btn-3d-primary">
               Next Step
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={handleFinish}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800"
-            >
+            <button type="button" onClick={handleFinish} className="btn-3d-primary">
               Save Draft & Open Dashboard
               <Check className="h-4 w-4" aria-hidden="true" />
             </button>

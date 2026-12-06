@@ -6,16 +6,16 @@ interface StatusBadgeProps {
 }
 
 const toneClasses: Record<BadgeTone, string> = {
-  good: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  warning: "border-amber-200 bg-amber-50 text-amber-800",
-  danger: "border-rose-200 bg-rose-50 text-rose-800",
-  neutral: "border-slate-200 bg-slate-100 text-slate-700",
+  good: "border-emerald-300/80 bg-gradient-to-r from-emerald-50 to-cyan-50 text-emerald-800 shadow-xs",
+  warning: "border-amber-300/80 bg-amber-50 text-amber-900 shadow-xs",
+  danger: "border-rose-300/80 bg-rose-50 text-rose-800 shadow-xs",
+  neutral: "border-slate-200 bg-white/90 text-ink-muted shadow-xs",
 };
 
 export function StatusBadge({ label, tone = "neutral" }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${toneClasses[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-tight transition-transform duration-200 hover:scale-[1.03] ${toneClasses[tone]}`}
     >
       {label}
     </span>

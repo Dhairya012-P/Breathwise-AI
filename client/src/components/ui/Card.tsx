@@ -4,6 +4,7 @@ interface CardProps {
   children: ReactNode;
   className?: string;
   padding?: "sm" | "md" | "lg";
+  interactive?: boolean;
 }
 
 const padClasses = {
@@ -12,10 +13,15 @@ const padClasses = {
   lg: "p-6 sm:p-8",
 };
 
-export function Card({ children, className = "", padding = "md" }: CardProps) {
+export function Card({
+  children,
+  className = "",
+  padding = "md",
+  interactive = false,
+}: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200/90 bg-white shadow-sm ${padClasses[padding]} ${className}`}
+      className={`${interactive ? "card-3d-interactive" : "card-3d"} ${padClasses[padding]} ${className}`}
     >
       {children}
     </div>
