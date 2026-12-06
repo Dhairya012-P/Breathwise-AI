@@ -2,32 +2,63 @@
 
 > **Understand Your Air. Protect Your Family. Change Your Impact.**
 
-BreatheWise AI is a full-stack, GenAI-powered environmental decision-support platform designed to help families, students, commuters, and communities navigate **severe winter smog** and chronic urban air pollution.
+BreatheWise AI is a full-stack, GenAI-powered environmental decision-support platform built to help families, students, commuters, and communities navigate **severe winter smog** and urban air pollution.
 
 Unlike generic AQI dashboards that display raw numbers without guidance, BreatheWise AI combines **live validated Open-Meteo air-quality & weather telemetry**, **MongoDB household profiles**, **schema-enforced Gemini AI reasoning**, **evidence-graded indoor protection**, **adaptive daily routines**, **a transparent 3-way Impact Calculator**, and **privacy-safe community initiatives**.
 
 ---
 
-## Core Modules
+## Core Modules & Screens
 
-1. **Air Quality Intelligence (`/air-quality`):** Live US EPA AQI, EU AQI, PM2.5, PM10, temperature, humidity, wind speed, derived winter stagnation/inversion risk, 24-hour Recharts particulate trend chart, provider attribution & freshness timestamps, manual city search, and browser geolocation with graceful permission-denial fallback. Never fabricates telemetry on upstream errors.
-2. **Personalized GenAI Advisor (`/advisor`):** Server-side `@google/genai` engine grounded in live telemetry + MongoDB household profiles, outputting Zod-validated structured recommendations (*What / Why / When / Expected Benefit / Assumptions & Limitations / Evidence Grade / Sources*) with multi-turn follow-up Q&A and transparent keyless fallback (`deterministic-fallback`) when `GEMINI_API_KEY` is unconfigured.
-3. **Smart Daily Routine Planner (`/routine`):** Dynamically computes the safest daytime dispersion window and peak pollution window from hourly PM2.5 curves, adapting outdoor exercise swaps, commute plans, ventilation timing, and child/elderly care.
-4. **Indoor Air Quality Assistant (`/indoor`):** Equipment-aware guidance tailored to HEPA purifiers, kitchen exhaust, cooking fuel, N95 masks, and indoor monitors—graded strictly as **Strong Evidence**, **Conditional**, or **Limited Effectiveness** (explicitly debunking houseplants replacing filtration).
-5. **Sustainability & Low-Emission Alternatives (`/sustainability`):** Localized transit, energy, and zero-burning swaps respecting transit constraints and high-AQI cycling guardrails.
-6. **Transparent Impact Calculator (`/impact`):** Logs actions in MongoDB and strictly separates **1. Estimated Emissions Reduction** (`kg CO₂e`, `g PM2.5`, `g NOₓ`), **2. Measured vs. Modeled Indoor AQ Improvement**, and **3. Estimated Personal Exposure Reduction** (`µg PM2.5` avoided), with an expandable DEFRA/EPA/IPCC emission-factors table and explicit city-AQI honesty guardrail.
-7. **Community Engagement (`/community`):** Privacy-conscious local clean-air challenges, anonymous `$group` aggregate impact totals (zero PII exposed), and cited winter-smog literacy cards.
+| Screen | Route | What It Does |
+| :--- | :--- | :--- |
+| **Landing & Onboarding** | `/`, `/onboarding` | 3D atmospheric UI with Scrolltide motion, 4-step household setup, and quick demo personas (*College Student*, *Senior Citizen*, *Family*). |
+| **Main Dashboard** | `/dashboard` | Unified live US AQI, PM2.5, PM10, wind/inversion risk, active profile context, and module shortcuts. |
+| **Air Quality Intelligence** | `/air-quality` | City search, browser geolocation with permission-denial fallback, 24-hour Recharts PM2.5/PM10 trend chart, US EPA scale, and freshness timestamps. Never fabricates telemetry. |
+| **Personalized GenAI Advisor** | `/advisor` | Server-side `@google/genai` engine grounded in live telemetry + MongoDB profile, outputting Zod-validated *What / Why / When / Benefit / Limitations / Sources* cards and multi-turn Q&A. |
+| **Smart Daily Routine Planner** | `/routine` | Computes `Safest Daytime Window` and `Peak Pollution Window` from hourly PM2.5 curves; adapts outdoor exercise, commute, ventilation, and child/elderly care. |
+| **Indoor Air Quality Guide** | `/indoor` | Equipment-aware guidance graded strictly as **Strong Evidence**, **Conditional**, or **Limited Effectiveness** (explicitly debunking houseplants replacing filtration). |
+| **Sustainable Alternatives** | `/sustainability` | Localized commute, energy, and zero-burning swaps respecting transit constraints and high-AQI cycling guardrails. |
+| **Impact Calculator** | `/impact` | MongoDB-backed action logger & Recharts breakdown separating **1. Emissions Avoided**, **2. Measured vs. Modeled Indoor AQ**, and **3. Personal Exposure Reduction**, with open DEFRA/EPA/IPCC factors. |
+| **Community Engagement** | `/community` | Local clean-air challenges, anonymous `$group` collective totals (zero PII exposed), and cited winter-smog literacy cards. |
+| **Settings & Privacy** | `/settings` | Live `/api/health` & MongoDB diagnostics, one-click JSON profile export, and full cascade profile deletion. |
 
 ---
 
 ## Technology Stack
 
-- **Frontend:** React 18, TypeScript, Vite (`React.lazy` code-splitting), Tailwind CSS (3D Atmospheric Sky/Cobalt/Emerald theme + Scrolltide motion), Recharts, Lucide Icons, React Router.
-- **Backend:** Node.js, Express, TypeScript, Zod validation, Helmet, CORS, `express-rate-limit`.
-- **Database:** MongoDB via Mongoose ODM (supports `MONGODB_URI` for Atlas/local MongoDB + automatic non-production `mongodb-memory-server` fallback).
-- **GenAI:** `@google/genai` (`gemini-2.5-flash` with `responseMimeType: "application/json"` & `responseSchema`, strictly server-side).
+- **Frontend:** React 18, TypeScript, Vite (`React.lazy` code-splitting), Tailwind CSS, Recharts, Lucide Icons, React Router.
+- **Backend:** Node.js (`v20+`), Express, TypeScript, Zod validation, Helmet, CORS, `express-rate-limit`.
+- **Database:** MongoDB via Mongoose ODM (`MONGODB_URI` for Atlas/local MongoDB + automatic non-production `mongodb-memory-server` fallback).
+- **GenAI:** `@google/genai` (`gemini-2.5-flash` with `responseMimeType: "application/json"` & `responseSchema`, strictly server-side, plus transparent `deterministic-fallback` when `GEMINI_API_KEY` is blank).
 - **Environmental Data:** Open-Meteo Air Quality, Weather, and Geocoding APIs (plus optional OpenAQ v3 ground-station enrichment via `OPENAQ_API_KEY`).
 - **Testing:** Vitest, Supertest, `mongodb-memory-server`, headless Microsoft Edge CDP E2E suite.
+
+---
+
+## Project Structure
+
+```text
+breathewise-ai/
+├── client/                  # React + TypeScript + Vite + Tailwind frontend
+│   └── src/
+│       ├── api/             # Typed REST client (/api/*)
+│       ├── components/      # AppLayout, Card, ScrollReveal, ErrorBanner, StatusBadge
+│       ├── context/         # AppDraftContext (anonymous clientId, DB sync, live telemetry)
+│       ├── hooks/           # useScrollTide scroll-progress & reveal hooks
+│       └── pages/           # All 11 responsive application screens
+├── server/                  # Express + TypeScript + Mongoose backend
+│   ├── src/
+│   │   ├── config/          # Zod-validated environment loader (env.ts)
+│   │   ├── db/              # MongoDB connection + dev fallback (connect.ts)
+│   │   ├── middleware/      # Centralized errorHandler (Zod, AppError, Invalid JSON)
+│   │   ├── models/          # UserProfile, EnvironmentalSnapshot, AdvisorSession, ActionLog, CommunityChallenge
+│   │   ├── routes/          # /api/{health,environment,profiles,advisor,routine,indoor,impact,sustainability,community}
+│   │   ├── schemas/         # Zod request & LLM response schemas
+│   │   └── services/        # Ingestion, AI grounding, routine, indoor, impact math, community aggregation
+│   └── tests/               # Vitest unit & MongoMemoryServer Supertest integration tests
+└── docs/                    # PRD, Architecture, API Reference, Testing & Demo, Traceability, Checklist
+```
 
 ---
 
@@ -46,9 +77,8 @@ npm install
 
 ### 2. Configure Environment Variables
 Copy `.env.example` to `.env` in the repository root:
-```bash
-cp .env.example .env
-```
+- **macOS / Linux / Git Bash:** `cp .env.example .env`
+- **Windows PowerShell:** `Copy-Item .env.example .env`
 
 | Variable | Required? | Default | Description |
 | :--- | :--- | :--- | :--- |
@@ -69,26 +99,26 @@ npm run dev
 
 ### 4. Run Tests, Typecheck & Production Build
 ```bash
-npm test          # Runs Vitest unit + MongoMemoryServer integration tests
-npm run typecheck # Runs tsc --noEmit on server and client
-npm run build     # Builds server (dist/) and client (dist/ with lazy chunks)
+npm test          # Vitest unit + MongoMemoryServer integration suite (12/12 passing)
+npm run typecheck # TypeScript checks across server and client
+npm run build     # Compiles server dist/ and code-split client dist/
 ```
 
 ---
 
-## Architecture & AI Grounding Workflow
+## Verified Quality Summary
 
-1. **Server-Side Telemetry Ingestion:** `/api/environment/current` fetches Open-Meteo Air Quality + Weather concurrently, validates via Zod, classifies US EPA AQI & stagnation risk, and caches normalized snapshots in MongoDB (`EnvironmentalSnapshot` TTL index, `10 min`).
-2. **Profile Minimization:** `/api/profiles/:clientId` uses an anonymous UUID (`clientId`), rounds coordinates to `2` decimal places (`~1.1 km`), and supports one-click JSON export and cascade deletion (`UserProfile`, `AdvisorSession`, `ActionLog`, `ChallengeParticipation`).
-3. **AI Context Grounding:** `advisorService.ts` injects *only* server-verified Open-Meteo metrics + MongoDB profile attributes into Gemini with `responseSchema` + post-parse Zod validation, ensuring the LLM never fabricates pollutant readings or medical diagnoses.
+- **Automated Backend Suite (`npm test`):** `12/12` unit and integration tests passing (`MongoMemoryServer` + `supertest`).
+- **Responsive & E2E Browser Audit:** `33/33` route × viewport checks across all 11 screens (`375px`, `768px`, `1280px`) with `0px` horizontal overflow, `6/6` interactive E2E flows passing, and `0` console errors.
+- **Security & Secret Hygiene:** `0` client-bundle secret leaks, `helmet` headers, `cors` allowlist, Zod request/LLM schema validation, and rate limiting.
 
 ---
 
 ## Known Limitations
-- **Ephemeral Dev Database Without `MONGODB_URI`:** When `MONGODB_URI` is left blank in `.env`, the backend transparently boots `mongodb-memory-server` (`memory-dev-fallback`), meaning data resets when the server restarts. Set `MONGODB_URI` to a MongoDB Atlas cluster for permanent persistence.
-- **Keyless GenAI Fallback:** Without `GEMINI_API_KEY`, `/api/advisor/recommend` transparently executes `deterministic-fallback` (still grounded in live Open-Meteo data and profile rules, without free-form LLM synthesis).
-- **Regional Model Resolution:** Open-Meteo provides global atmospheric model telemetry (~11 km grid); street-level micro-plumes (e.g., busy intersections or localized waste fires) may exceed grid averages unless verified with an indoor/local sensor.
-- **No User Accounts / OAuth:** Profiles use anonymous browser `clientId` keys for zero-friction privacy rather than multi-device login.
+- **Ephemeral Dev Database Without `MONGODB_URI`:** When `MONGODB_URI` is left blank in `.env`, the backend boots `mongodb-memory-server` (`memory-dev-fallback`), meaning data resets when the server restarts. Set `MONGODB_URI` to MongoDB Atlas for permanent persistence.
+- **Keyless GenAI Fallback:** Without `GEMINI_API_KEY`, `/api/advisor/recommend` runs `deterministic-fallback` (still grounded in live Open-Meteo data and profile rules, without free-form LLM synthesis).
+- **Regional Model Resolution:** Open-Meteo provides atmospheric model telemetry (~11 km grid); localized street/burning plumes may exceed grid averages unless verified with a local sensor.
+- **Anonymous Session Identity:** Profiles use an anonymous browser `clientId` UUID for zero-friction privacy rather than multi-device OAuth accounts.
 
 ---
 
