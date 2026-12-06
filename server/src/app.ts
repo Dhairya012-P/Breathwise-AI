@@ -28,9 +28,11 @@ export function createApp() {
     })
   );
   app.use(
+    "/api",
     rateLimit({
       windowMs: 60 * 1000,
-      max: 120,
+      max: 300,
+      skip: (req) => req.path === "/health",
       standardHeaders: true,
       legacyHeaders: false,
     })

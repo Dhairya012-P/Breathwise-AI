@@ -48,8 +48,8 @@
 - [x] **Chunk 8.2:** Frontend Community initiatives, challenge join/progress UI, and winter-smog education cards
 
 ## Phase 9 — Testing, Security and Optimization
-- [ ] **Chunk 9.1:** Automated backend unit & integration suite (`mongodb-memory-server`, Zod schema tests, mocked AI/API failure tests, persona differentiation tests)
-- [ ] **Chunk 9.2:** Security audit (headers, rate limiting, secret scan), accessibility & responsive browser sweep, build/performance check
+- [x] **Chunk 9.1:** Automated backend unit & integration suite (`mongodb-memory-server`, Zod schema tests, mocked AI/API failure tests, persona differentiation tests)
+- [x] **Chunk 9.2:** Security audit (headers, rate limiting, secret scan), accessibility & responsive browser sweep, build/performance check
 
 ## Phase 10 — Final Documentation and Demonstration
 - [ ] **Chunk 10.1:** Complete root `README.md`, API reference, schema & AI workflow docs, testing report, known limitations
