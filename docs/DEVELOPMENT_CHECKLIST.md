@@ -25,7 +25,7 @@
 
 ## Phase 3 — Live Environmental Data
 - [x] **Chunk 3.1:** Server-side Open-Meteo Geocoding, Air Quality & Weather ingestion + Zod normalization + TTL cache + optional OpenAQ enrichment
-- [ ] **Chunk 3.2:** Frontend location search, geolocation with permission-denial fallback, live AQI/PM2.5/PM10/weather cards, Recharts hourly trend, freshness & error states
+- [x] **Chunk 3.2:** Frontend location search, geolocation with permission-denial fallback, live AQI/PM2.5/PM10/weather cards, Recharts hourly trend, freshness & error states
 
 ## Phase 4 — User Profiles and Personalization
 - [ ] **Chunk 4.1:** Backend `UserProfile` CRUD endpoints + validation + data export/deletion + demo persona presets

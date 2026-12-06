@@ -1,4 +1,5 @@
 import type { ApiErrorBody, HealthResponse } from "../types/api";
+import type { EnvironmentalReport, LocationSearchResult } from "../types/environment";
 
 export class ApiClientError extends Error {
   public readonly status: number;
@@ -53,4 +54,33 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
  */
 export function fetchHealth(): Promise<HealthResponse> {
   return apiFetch<HealthResponse>("/api/health");
+}
+
+/**
+ * Searches matching global cities/districts via Open-Meteo Geocoding proxy.
+ */
+export async function searchLocations(query: string): Promise<LocationSearchResult[]> {
+  const params = new URLSearchParams({ q: query.trim() });
+  const data = await apiFetch<{ results: LocationSearchResult[] }>(
+    `/api/environment/search?${params.toString()}`
+  );
+  return data.results;
+}
+
+/**
+ * Fetches validated live AQI, PM2.5, PM10, weather, and 24h hourly trends.
+ */
+export function fetchCurrentEnvironment(params: {
+  lat: number;
+  lon: number;
+  name?: string;
+  country?: string;
+}): Promise<EnvironmentalReport> {
+  const search = new URLSearchParams({
+    lat: String(params.lat),
+    lon: String(params.lon),
+  });
+  if (params.name) search.set("name", params.name);
+  if (params.country) search.set("country", params.country);
+  return apiFetch<EnvironmentalReport>(`/api/environment/current?${search.toString()}`);
 }

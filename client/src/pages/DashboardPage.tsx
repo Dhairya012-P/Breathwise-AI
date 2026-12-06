@@ -6,6 +6,7 @@ import {
   Home,
   Leaf,
   MapPin,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Users,
@@ -13,13 +14,24 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card } from "../components/ui/Card";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { LoadingSpinner } from "../components/ui/LoadingSpinner";
 import { PageHeader } from "../components/ui/PageHeader";
 import { ScrollReveal } from "../components/ui/ScrollReveal";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAppDraft } from "../context/AppDraftContext";
+import { SEVERITY_META, STAGNATION_TONE } from "../utils/aqiMeta";
 
 export default function DashboardPage() {
-  const { profile, applyPreset, health } = useAppDraft();
+  const {
+    profile,
+    applyPreset,
+    health,
+    envReport,
+    envLoading,
+    envError,
+    refreshEnvironment,
+  } = useAppDraft();
 
   const vulnerableFlags = [
     profile.household.hasChildrenUnder12 ? "Children <12" : null,
@@ -33,7 +45,7 @@ export default function DashboardPage() {
       icon: Wind,
       gradient: "from-sky-500 to-cyan-500",
       title: "Air Quality Details",
-      desc: "Inspect PM2.5, PM10, weather dispersion, and US EPA severity bands.",
+      desc: "Inspect PM2.5, PM10, weather dispersion, and 24-hour trends.",
     },
     {
       to: "/advisor",
@@ -72,12 +84,16 @@ export default function DashboardPage() {
     },
   ];
 
+  const severityInfo = envReport
+    ? SEVERITY_META[envReport.current.severity]
+    : SEVERITY_META.Unavailable;
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Command Overview"
         title="Household Air & Action Dashboard"
-        description="Your unified view of local air intelligence, household profile context, and protective daily actions."
+        description="Your unified view of live Open-Meteo air intelligence, household profile context, and protective daily actions."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge
@@ -91,7 +107,7 @@ export default function DashboardPage() {
         }
       />
 
-      {/* Top Grid: Live Telemetry Slot + Active Household Context */}
+      {/* Top Grid: Live Telemetry + Active Household Context */}
       <div className="grid gap-5 lg:grid-cols-12">
         <ScrollReveal direction="up" className="lg:col-span-7">
           <Card className="h-full border-brand-200/80 bg-gradient-to-br from-white via-white to-brand-50/70">
@@ -104,37 +120,107 @@ export default function DashboardPage() {
                     : "No Location Selected"}
                 </span>
               </div>
-              <StatusBadge label="Live AQI Connects in Phase 3" tone="warning" />
+              {envReport ? (
+                <div className="flex items-center gap-2">
+                  <StatusBadge label={severityInfo.label} tone={severityInfo.badgeTone} />
+                  <button
+                    type="button"
+                    onClick={() => void refreshEnvironment()}
+                    disabled={envLoading}
+                    aria-label="Refresh live air quality"
+                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-ink-muted hover:text-brand-700"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${envLoading ? "animate-spin" : ""}`} />
+                  </button>
+                </div>
+              ) : (
+                <StatusBadge label="No Coordinates Set" tone="neutral" />
+              )}
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                { label: "US AQI", value: "—", note: "Awaiting Open-Meteo" },
-                { label: "PM2.5", value: "— µg/m³", note: "Fine particulates" },
-                { label: "PM10", value: "— µg/m³", note: "Coarse dust" },
-                { label: "Wind / Inversion", value: "— km/h", note: "Dispersion context" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl border border-slate-200/80 bg-white/90 p-3.5 shadow-xs"
-                >
-                  <p className="text-xs font-semibold text-ink-subtle">{stat.label}</p>
-                  <p className="mt-1 font-mono text-lg font-bold text-ink">{stat.value}</p>
-                  <p className="mt-0.5 text-[11px] text-ink-subtle">{stat.note}</p>
+            {envLoading && (
+              <div className="mt-4">
+                <LoadingSpinner label="Loading live Open-Meteo air quality..." />
+              </div>
+            )}
+
+            {!envLoading && envError && (
+              <div className="mt-4">
+                <ErrorBanner
+                  title="Live telemetry unavailable"
+                  message={envError}
+                  onRetry={() => void refreshEnvironment()}
+                />
+              </div>
+            )}
+
+            {!envLoading && !envError && (
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3.5 shadow-xs">
+                  <p className="text-xs font-semibold text-ink-subtle">US AQI</p>
+                  <p className={`mt-1 font-mono text-2xl font-extrabold ${severityInfo.accentClass}`}>
+                    {envReport ? (envReport.current.aqi ?? "—") : "—"}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ink-subtle">
+                    {envReport ? `Dominant: ${envReport.current.dominantPollutant}` : "Select city"}
+                  </p>
                 </div>
-              ))}
-            </div>
+
+                <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3.5 shadow-xs">
+                  <p className="text-xs font-semibold text-ink-subtle">PM2.5</p>
+                  <p className="mt-1 font-mono text-2xl font-extrabold text-ink">
+                    {envReport?.current.pm25 != null
+                      ? `${envReport.current.pm25.toFixed(1)}`
+                      : "—"}
+                    <span className="ml-0.5 text-xs font-normal text-ink-subtle">µg/m³</span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ink-subtle">Fine particulates</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3.5 shadow-xs">
+                  <p className="text-xs font-semibold text-ink-subtle">PM10</p>
+                  <p className="mt-1 font-mono text-2xl font-extrabold text-ink">
+                    {envReport?.current.pm10 != null
+                      ? `${envReport.current.pm10.toFixed(1)}`
+                      : "—"}
+                    <span className="ml-0.5 text-xs font-normal text-ink-subtle">µg/m³</span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ink-subtle">Coarse dust</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200/80 bg-white/95 p-3.5 shadow-xs">
+                  <p className="text-xs font-semibold text-ink-subtle">Wind / Inversion</p>
+                  <p className="mt-1 font-mono text-xl font-extrabold text-ink">
+                    {envReport?.weather.windSpeedKmh != null
+                      ? `${envReport.weather.windSpeedKmh.toFixed(1)} km/h`
+                      : "—"}
+                  </p>
+                  <div className="mt-1">
+                    {envReport ? (
+                      <StatusBadge
+                        label={`${envReport.weather.stagnationRisk} Risk`}
+                        tone={STAGNATION_TONE[envReport.weather.stagnationRisk]}
+                      />
+                    ) : (
+                      <span className="text-[11px] text-ink-subtle">Dispersion context</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3 text-xs text-brand-900">
               <span>
-                BreatheWise never fabricates AQI readings. Real hourly Open-Meteo telemetry &
-                freshness timestamps go live in Phase 3.
+                {envReport
+                  ? `${envReport.provenance.provider} • Updated ${new Date(envReport.provenance.fetchedAt).toLocaleTimeString()} (${envReport.provenance.isCached ? "cached" : "live"})`
+                  : "Pick a city in Air Quality Details or select a demo persona on the right to load live Open-Meteo readings."}
               </span>
               <Link
                 to="/air-quality"
                 className="inline-flex shrink-0 items-center gap-1 font-bold text-brand-700 hover:underline"
               >
-                Inspect AQI View <ArrowRight className="h-3.5 w-3.5" />
+                {envReport ? "24h Trend & Details" : "Search City"}{" "}
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </Card>
@@ -190,7 +276,7 @@ export default function DashboardPage() {
             <div className="mt-4 border-t border-slate-100 pt-3">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-subtle">
                 <Sparkles className="h-3.5 w-3.5 text-brand-600" />
-                Test Persona Switching:
+                Load Demo Persona + Live City AQI:
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <button
@@ -198,21 +284,21 @@ export default function DashboardPage() {
                   onClick={() => applyPreset("student")}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink-muted hover:border-brand-400 hover:text-brand-800"
                 >
-                  Aarav (Student)
+                  Aarav (New Delhi)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("senior")}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink-muted hover:border-brand-400 hover:text-brand-800"
                 >
-                  Mrs. Verma (Senior)
+                  Mrs. Verma (New Delhi)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("family")}
                   className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink-muted hover:border-brand-400 hover:text-brand-800"
                 >
-                  Sharma Family
+                  Sharma Family (Lahore)
                 </button>
               </div>
             </div>
@@ -227,9 +313,11 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2.5 text-sm">
               <ShieldCheck className="h-5 w-5 shrink-0 text-emeraldAir-600" aria-hidden="true" />
               <span className="font-semibold text-ink">
-                Personalization readiness:{" "}
+                Telemetry status:{" "}
                 <span className="text-emeraldAir-700">
-                  {profile.location.name ? "Location & profile draft active" : "Select a location to personalize"}
+                  {envReport
+                    ? `Live Open-Meteo connected for ${envReport.location.name}`
+                    : "Awaiting city selection"}
                 </span>
               </span>
             </div>

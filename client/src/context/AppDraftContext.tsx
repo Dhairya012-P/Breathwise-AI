@@ -6,9 +6,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ApiClientError, fetchHealth } from "../api/client";
+import { ApiClientError, fetchCurrentEnvironment, fetchHealth } from "../api/client";
 import type { HealthResponse } from "../types/api";
 import type { PersonaPreset, UserProfileDraft } from "../types/domain";
+import type { EnvironmentalReport } from "../types/environment";
 
 const STORAGE_KEY = "breathewise_profile_draft_v1";
 
@@ -52,7 +53,14 @@ export const PERSONA_PRESETS: Record<Exclude<PersonaPreset, "custom">, UserProfi
   student: {
     displayName: "Aarav (College Student)",
     personaPreset: "student",
-    location: { name: "New Delhi", country: "India", permissionPreference: "manual" },
+    location: {
+      name: "New Delhi",
+      country: "India",
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: "Asia/Kolkata",
+      permissionPreference: "manual",
+    },
     occupationType: "student",
     commute: { mode: "motorcycle", oneWayKm: 12, daysPerWeek: 5 },
     household: {
@@ -79,7 +87,14 @@ export const PERSONA_PRESETS: Record<Exclude<PersonaPreset, "custom">, UserProfi
   senior: {
     displayName: "Mrs. Verma (Senior Resident)",
     personaPreset: "senior",
-    location: { name: "New Delhi", country: "India", permissionPreference: "manual" },
+    location: {
+      name: "New Delhi",
+      country: "India",
+      latitude: 28.6139,
+      longitude: 77.209,
+      timezone: "Asia/Kolkata",
+      permissionPreference: "manual",
+    },
     occupationType: "retired",
     commute: { mode: "none", oneWayKm: 0, daysPerWeek: 0 },
     household: {
@@ -106,7 +121,14 @@ export const PERSONA_PRESETS: Record<Exclude<PersonaPreset, "custom">, UserProfi
   family: {
     displayName: "Sharma Household",
     personaPreset: "family",
-    location: { name: "Lahore", country: "Pakistan", permissionPreference: "manual" },
+    location: {
+      name: "Lahore",
+      country: "Pakistan",
+      latitude: 31.5204,
+      longitude: 74.3587,
+      timezone: "Asia/Karachi",
+      permissionPreference: "manual",
+    },
     occupationType: "office_commuter",
     commute: { mode: "car_petrol", oneWayKm: 14, daysPerWeek: 5 },
     household: {
@@ -135,12 +157,24 @@ export const PERSONA_PRESETS: Record<Exclude<PersonaPreset, "custom">, UserProfi
 interface AppDraftContextValue {
   profile: UserProfileDraft;
   saveProfile: (next: UserProfileDraft) => void;
+  selectLocation: (loc: {
+    name: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+    timezone?: string;
+    permissionPreference?: "manual" | "geolocation";
+  }) => void;
   applyPreset: (preset: Exclude<PersonaPreset, "custom">) => void;
   resetProfile: () => void;
   health: HealthResponse | null;
   healthLoading: boolean;
   healthError: string | null;
   refreshHealth: () => Promise<void>;
+  envReport: EnvironmentalReport | null;
+  envLoading: boolean;
+  envError: string | null;
+  refreshEnvironment: () => Promise<void>;
 }
 
 const AppDraftContext = createContext<AppDraftContextValue | undefined>(undefined);
@@ -161,14 +195,42 @@ export function AppDraftProvider({ children }: { children: ReactNode }) {
   const [healthLoading, setHealthLoading] = useState(true);
   const [healthError, setHealthError] = useState<string | null>(null);
 
+  const [envReport, setEnvReport] = useState<EnvironmentalReport | null>(null);
+  const [envLoading, setEnvLoading] = useState(false);
+  const [envError, setEnvError] = useState<string | null>(null);
+
   const saveProfile = useCallback((next: UserProfileDraft) => {
     setProfile(next);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      // Ignore storage quota errors in restricted browsing modes
+      // Ignore storage quota errors
     }
   }, []);
+
+  const selectLocation = useCallback(
+    (loc: {
+      name: string;
+      country: string;
+      latitude: number;
+      longitude: number;
+      timezone?: string;
+      permissionPreference?: "manual" | "geolocation";
+    }) => {
+      saveProfile({
+        ...profile,
+        location: {
+          name: loc.name,
+          country: loc.country,
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          timezone: loc.timezone,
+          permissionPreference: loc.permissionPreference ?? profile.location.permissionPreference,
+        },
+      });
+    },
+    [profile, saveProfile]
+  );
 
   const applyPreset = useCallback(
     (preset: Exclude<PersonaPreset, "custom">) => {
@@ -179,6 +241,8 @@ export function AppDraftProvider({ children }: { children: ReactNode }) {
 
   const resetProfile = useCallback(() => {
     setProfile(DEFAULT_PROFILE_DRAFT);
+    setEnvReport(null);
+    setEnvError(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -204,21 +268,60 @@ export function AppDraftProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshEnvironment = useCallback(async () => {
+    const { latitude, longitude, name, country } = profile.location;
+    if (typeof latitude !== "number" || typeof longitude !== "number") {
+      setEnvReport(null);
+      setEnvError(null);
+      return;
+    }
+
+    setEnvLoading(true);
+    setEnvError(null);
+    try {
+      const report = await fetchCurrentEnvironment({
+        lat: latitude,
+        lon: longitude,
+        name: name || undefined,
+        country: country || undefined,
+      });
+      setEnvReport(report);
+    } catch (err) {
+      setEnvError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Failed to fetch live environmental telemetry."
+      );
+      setEnvReport(null);
+    } finally {
+      setEnvLoading(false);
+    }
+  }, [profile.location]);
+
   useEffect(() => {
     void refreshHealth();
   }, [refreshHealth]);
+
+  useEffect(() => {
+    void refreshEnvironment();
+  }, [refreshEnvironment]);
 
   return (
     <AppDraftContext.Provider
       value={{
         profile,
         saveProfile,
+        selectLocation,
         applyPreset,
         resetProfile,
         health,
         healthLoading,
         healthError,
         refreshHealth,
+        envReport,
+        envLoading,
+        envError,
+        refreshEnvironment,
       }}
     >
       {children}

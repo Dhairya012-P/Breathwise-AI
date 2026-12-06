@@ -1,11 +1,13 @@
-import { ArrowLeft, ArrowRight, Check, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MapPin, Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { searchLocations } from "../api/client";
 import { Card } from "../components/ui/Card";
 import { PageHeader } from "../components/ui/PageHeader";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { PERSONA_PRESETS, useAppDraft } from "../context/AppDraftContext";
 import type { CommuteMode, CookingFuel, OccupationType, UserProfileDraft } from "../types/domain";
+import type { LocationSearchResult } from "../types/environment";
 
 const STEPS = [
   "Location & Access",
@@ -27,7 +29,30 @@ export default function OnboardingPage() {
   const [draft, setDraft] = useState<UserProfileDraft>(profile);
   const [step, setStep] = useState(0);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [cityMatches, setCityMatches] = useState<LocationSearchResult[]>([]);
+  const [citySearching, setCitySearching] = useState(false);
   const navigate = useNavigate();
+
+  const handleCityLookup = async () => {
+    const q = draft.location.name.trim();
+    if (q.length < 2) {
+      setValidationError("Enter at least 2 characters in City or District to search.");
+      return;
+    }
+    setValidationError(null);
+    setCitySearching(true);
+    try {
+      const results = await searchLocations(q);
+      setCityMatches(results);
+      if (results.length === 0) {
+        setValidationError(`No matching localities found for "${q}".`);
+      }
+    } catch {
+      setValidationError("Could not search cities right now; you can still continue manually.");
+    } finally {
+      setCitySearching(false);
+    }
+  };
 
   const handleApplyPreset = (key: keyof typeof PERSONA_PRESETS) => {
     applyPreset(key);
@@ -165,21 +190,66 @@ export default function OnboardingPage() {
 
               <label className="block text-sm">
                 <span className="font-semibold text-ink">City or District *</span>
-                <div className="relative mt-1.5">
-                  <MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-brand-600" />
-                  <input
-                    type="text"
-                    value={draft.location.name}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        location: { ...draft.location, name: e.target.value },
-                      })
-                    }
-                    placeholder="e.g., New Delhi, Lahore, London"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  />
+                <div className="mt-1.5 flex gap-2">
+                  <div className="relative flex-1">
+                    <MapPin className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-brand-600" />
+                    <input
+                      type="text"
+                      value={draft.location.name}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          location: { ...draft.location, name: e.target.value },
+                        })
+                      }
+                      placeholder="e.g., New Delhi, Lahore, London"
+                      className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3.5 text-sm shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleCityLookup()}
+                    disabled={citySearching}
+                    className="btn-3d-secondary shrink-0 !px-3 !py-2 !text-xs"
+                  >
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                    {citySearching ? "..." : "Verify"}
+                  </button>
                 </div>
+                {cityMatches.length > 0 && (
+                  <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+                    {cityMatches.map((m) => (
+                      <li key={m.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraft({
+                              ...draft,
+                              location: {
+                                ...draft.location,
+                                name: m.name,
+                                country: m.country,
+                                latitude: m.latitude,
+                                longitude: m.longitude,
+                                timezone: m.timezone,
+                              },
+                            });
+                            setCityMatches([]);
+                          }}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-xs hover:bg-brand-50"
+                        >
+                          <span className="font-semibold text-ink">
+                            {m.name}
+                            {m.admin1 ? `, ${m.admin1}` : ""} ({m.country})
+                          </span>
+                          <span className="font-mono text-ink-subtle">
+                            {m.latitude.toFixed(2)}, {m.longitude.toFixed(2)}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </label>
 
               <label className="block text-sm">

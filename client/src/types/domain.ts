@@ -30,6 +30,9 @@ export interface UserProfileDraft {
   location: {
     name: string;
     country: string;
+    latitude?: number;
+    longitude?: number;
+    timezone?: string;
     permissionPreference: "manual" | "geolocation";
   };
   occupationType: OccupationType;
