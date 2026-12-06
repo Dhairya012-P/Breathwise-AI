@@ -21,7 +21,7 @@
 ## Phase 2 — UI/UX and Core Dashboard
 - [x] **Chunk 2.1:** Design system, responsive shell (mobile drawer + desktop sidebar/top bar), Landing page, and Onboarding flow
 - [x] **Chunk 2.2:** Main Dashboard + Air Quality Details + AI Advisor + Routine Planner + Indoor Guide views (clean empty/loading states, no fake live data)
-- [ ] **Chunk 2.3:** Sustainability + Impact Calculator + Community + Settings views + Browser responsive verification (`375px`, `768px`, `1280px`)
+- [x] **Chunk 2.3:** Sustainability + Impact Calculator + Community + Settings views + Browser responsive verification (`375px`, `768px`, `1280px`)
 
 ## Phase 3 — Live Environmental Data
 - [ ] **Chunk 3.1:** Server-side Open-Meteo Geocoding, Air Quality & Weather ingestion + Zod normalization + TTL cache + optional OpenAQ enrichment

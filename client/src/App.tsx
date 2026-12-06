@@ -4,34 +4,15 @@ import { AppLayout } from "./components/layout/AppLayout";
 import { EmptyState } from "./components/ui/EmptyState";
 import AdvisorPage from "./pages/AdvisorPage";
 import AirQualityPage from "./pages/AirQualityPage";
+import CommunityPage from "./pages/CommunityPage";
 import DashboardPage from "./pages/DashboardPage";
+import ImpactPage from "./pages/ImpactPage";
 import IndoorGuidePage from "./pages/IndoorGuidePage";
 import LandingPage from "./pages/LandingPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import RoutinePlannerPage from "./pages/RoutinePlannerPage";
-
-function ChunkPlaceholder({
-  title,
-  chunkLabel,
-  description,
-}: {
-  title: string;
-  chunkLabel: string;
-  description: string;
-}) {
-  return (
-    <EmptyState
-      title={`${title} (${chunkLabel})`}
-      description={description}
-      icon={<Layers className="h-8 w-8 text-brand-700" aria-hidden="true" />}
-      action={
-        <Link to="/dashboard" className="btn-3d-primary">
-          Back to Dashboard
-        </Link>
-      }
-    />
-  );
-}
+import SettingsPage from "./pages/SettingsPage";
+import SustainabilityPage from "./pages/SustainabilityPage";
 
 export default function App() {
   return (
@@ -48,53 +29,22 @@ export default function App() {
               <Route path="/advisor" element={<AdvisorPage />} />
               <Route path="/routine" element={<RoutinePlannerPage />} />
               <Route path="/indoor" element={<IndoorGuidePage />} />
-              <Route
-                path="/sustainability"
-                element={
-                  <ChunkPlaceholder
-                    title="Sustainability & Low-Emission Swaps"
-                    chunkLabel="Coming next in Chunk 2.3"
-                    description="Localized commuting, energy, and waste-avoidance alternatives."
-                  />
-                }
-              />
-              <Route
-                path="/impact"
-                element={
-                  <ChunkPlaceholder
-                    title="Impact Calculator & Dashboard"
-                    chunkLabel="Coming next in Chunk 2.3"
-                    description="Transparent separation of emissions avoided, indoor AQ improvement, and personal exposure."
-                  />
-                }
-              />
-              <Route
-                path="/community"
-                element={
-                  <ChunkPlaceholder
-                    title="Community Engagement"
-                    chunkLabel="Coming next in Chunk 2.3"
-                    description="Local clean-air challenges, aggregate progress, and winter smog education."
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ChunkPlaceholder
-                    title="Settings & Privacy Controls"
-                    chunkLabel="Coming next in Chunk 2.3"
-                    description="Profile export/delete controls and live backend health diagnostics."
-                  />
-                }
-              />
+              <Route path="/sustainability" element={<SustainabilityPage />} />
+              <Route path="/impact" element={<ImpactPage />} />
+              <Route path="/community" element={<CommunityPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route
                 path="*"
                 element={
-                  <ChunkPlaceholder
-                    title="Route Not Found"
-                    chunkLabel="404"
-                    description="Return to the dashboard or open a section from the navigation rail."
+                  <EmptyState
+                    title="Page Not Found"
+                    description="The requested route does not exist. Return to the dashboard or choose a module from the sidebar."
+                    icon={<Layers className="h-8 w-8 text-brand-700" aria-hidden="true" />}
+                    action={
+                      <Link to="/dashboard" className="btn-3d-primary">
+                        Back to Dashboard
+                      </Link>
+                    }
                   />
                 }
               />
