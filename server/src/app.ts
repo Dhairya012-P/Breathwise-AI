@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { environmentRouter } from "./routes/environmentRoutes.js";
 import { healthRouter } from "./routes/healthRoutes.js";
 
 /**
@@ -30,6 +31,7 @@ export function createApp() {
   app.use(express.json({ limit: "1mb" }));
 
   app.use("/api/health", healthRouter);
+  app.use("/api/environment", environmentRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

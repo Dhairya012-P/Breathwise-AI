@@ -24,7 +24,7 @@
 - [x] **Chunk 2.3:** Sustainability + Impact Calculator + Community + Settings views + Browser responsive verification (`375px`, `768px`, `1280px`)
 
 ## Phase 3 — Live Environmental Data
-- [ ] **Chunk 3.1:** Server-side Open-Meteo Geocoding, Air Quality & Weather ingestion + Zod normalization + TTL cache + optional OpenAQ enrichment
+- [x] **Chunk 3.1:** Server-side Open-Meteo Geocoding, Air Quality & Weather ingestion + Zod normalization + TTL cache + optional OpenAQ enrichment
 - [ ] **Chunk 3.2:** Frontend location search, geolocation with permission-denial fallback, live AQI/PM2.5/PM10/weather cards, Recharts hourly trend, freshness & error states
 
 ## Phase 4 — User Profiles and Personalization
