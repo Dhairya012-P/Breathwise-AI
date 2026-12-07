@@ -1,4 +1,4 @@
-# BreatheWise AI
+﻿# BreatheWise AI
 
 > **Understand Your Air. Protect Your Family. Change Your Impact.**
 
@@ -25,6 +25,24 @@ Unlike generic AQI dashboards that display raw numbers without guidance, Breathe
 
 ---
 
+## How It Works (Screenshots)
+
+### 1. Landing & Persona Contrast
+![BreatheWise AI Landing Page](docs/screenshots/01-landing.png)
+
+### 2. Live Air Quality & Winter Smog Intelligence
+![Live Air Quality Intelligence](docs/screenshots/02-air-quality-live.png)
+
+### 3. Adaptive Daily Routine Planner
+![Smart Daily Routine Planner](docs/screenshots/03-routine-planner.png)
+
+### 4. Evidence-Graded Indoor Protection Guide
+![Evidence-Graded Indoor Air Quality Guide](docs/screenshots/04-indoor-guide.png)
+
+### 5. Transparent 3-Way Impact Calculator
+![Impact Calculator Breakdown](docs/screenshots/05-impact-calculator.png)
+
+---
 ## Technology Stack
 
 - **Frontend:** React 18, TypeScript, Vite (`React.lazy` code-splitting), Tailwind CSS, Recharts, Lucide Icons, React Router.
@@ -40,24 +58,24 @@ Unlike generic AQI dashboards that display raw numbers without guidance, Breathe
 
 ```text
 breathewise-ai/
-├── client/                  # React + TypeScript + Vite + Tailwind frontend
-│   └── src/
-│       ├── api/             # Typed REST client (/api/*)
-│       ├── components/      # AppLayout, Card, ScrollReveal, ErrorBanner, StatusBadge
-│       ├── context/         # AppDraftContext (anonymous clientId, DB sync, live telemetry)
-│       ├── hooks/           # useScrollTide scroll-progress & reveal hooks
-│       └── pages/           # All 11 responsive application screens
-├── server/                  # Express + TypeScript + Mongoose backend
-│   ├── src/
-│   │   ├── config/          # Zod-validated environment loader (env.ts)
-│   │   ├── db/              # MongoDB connection + dev fallback (connect.ts)
-│   │   ├── middleware/      # Centralized errorHandler (Zod, AppError, Invalid JSON)
-│   │   ├── models/          # UserProfile, EnvironmentalSnapshot, AdvisorSession, ActionLog, CommunityChallenge
-│   │   ├── routes/          # /api/{health,environment,profiles,advisor,routine,indoor,impact,sustainability,community}
-│   │   ├── schemas/         # Zod request & LLM response schemas
-│   │   └── services/        # Ingestion, AI grounding, routine, indoor, impact math, community aggregation
-│   └── tests/               # Vitest unit & MongoMemoryServer Supertest integration tests
-└── docs/                    # PRD, Architecture, API Reference, Testing & Demo, Traceability, Checklist
+â”œâ”€â”€ client/                  # React + TypeScript + Vite + Tailwind frontend
+â”‚   â””â”€â”€ src/
+â”‚       â”œâ”€â”€ api/             # Typed REST client (/api/*)
+â”‚       â”œâ”€â”€ components/      # AppLayout, Card, ScrollReveal, ErrorBanner, StatusBadge
+â”‚       â”œâ”€â”€ context/         # AppDraftContext (anonymous clientId, DB sync, live telemetry)
+â”‚       â”œâ”€â”€ hooks/           # useScrollTide scroll-progress & reveal hooks
+â”‚       â””â”€â”€ pages/           # All 11 responsive application screens
+â”œâ”€â”€ server/                  # Express + TypeScript + Mongoose backend
+â”‚   â”œâ”€â”€ src/
+â”‚   â”‚   â”œâ”€â”€ config/          # Zod-validated environment loader (env.ts)
+â”‚   â”‚   â”œâ”€â”€ db/              # MongoDB connection + dev fallback (connect.ts)
+â”‚   â”‚   â”œâ”€â”€ middleware/      # Centralized errorHandler (Zod, AppError, Invalid JSON)
+â”‚   â”‚   â”œâ”€â”€ models/          # UserProfile, EnvironmentalSnapshot, AdvisorSession, ActionLog, CommunityChallenge
+â”‚   â”‚   â”œâ”€â”€ routes/          # /api/{health,environment,profiles,advisor,routine,indoor,impact,sustainability,community}
+â”‚   â”‚   â”œâ”€â”€ schemas/         # Zod request & LLM response schemas
+â”‚   â”‚   â””â”€â”€ services/        # Ingestion, AI grounding, routine, indoor, impact math, community aggregation
+â”‚   â””â”€â”€ tests/               # Vitest unit & MongoMemoryServer Supertest integration tests
+â””â”€â”€ docs/                    # PRD, Architecture, API Reference, Testing & Demo, Traceability, Checklist
 ```
 
 ---
@@ -109,7 +127,7 @@ npm run build     # Compiles server dist/ and code-split client dist/
 ## Verified Quality Summary
 
 - **Automated Backend Suite (`npm test`):** `12/12` unit and integration tests passing (`MongoMemoryServer` + `supertest`).
-- **Responsive & E2E Browser Audit:** `33/33` route × viewport checks across all 11 screens (`375px`, `768px`, `1280px`) with `0px` horizontal overflow, `6/6` interactive E2E flows passing, and `0` console errors.
+- **Responsive & E2E Browser Audit:** `33/33` route Ã— viewport checks across all 11 screens (`375px`, `768px`, `1280px`) with `0px` horizontal overflow, `6/6` interactive E2E flows passing, and `0` console errors.
 - **Security & Secret Hygiene:** `0` client-bundle secret leaks, `helmet` headers, `cors` allowlist, Zod request/LLM schema validation, and rate limiting.
 
 ---
